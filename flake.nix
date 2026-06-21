@@ -33,6 +33,10 @@
         nixvim.follows = "nixvim";
       };
     };
+    herdr = {
+      url = "github:ogulcancelik/herdr";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
   };
 
   outputs =
