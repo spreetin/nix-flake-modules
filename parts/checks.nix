@@ -17,8 +17,8 @@
                   nixpkgs.hostPlatform = system;
                   system.stateVersion = lib.trivial.release;
                 }
-                config.flake.nixosModules.default
-              ];
+              ]
+              ++ builtins.attrValues (config.flake.modules.nixos or { });
             };
             ok = builtins.seq (builtins.length evaluated.config.environment.systemPackages) "ok";
           in
@@ -36,8 +36,8 @@
                   home.homeDirectory = "/home/check";
                   home.stateVersion = lib.trivial.release;
                 }
-                config.flake.homeModules.default
-              ];
+              ]
+              ++ builtins.attrValues (config.flake.modules.homeManager or { });
             };
             ok = builtins.seq evaluated.activationPackage.drvPath "ok";
           in
