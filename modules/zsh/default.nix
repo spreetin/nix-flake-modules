@@ -4,7 +4,7 @@
       programs.zsh.enable = true;
     };
     homeManager.zsh = {
-      imports = [ inputs.zsh-flake.homeManager.default ];
+      imports = [ inputs.zsh-flake.homeModules.default ];
     };
   };
 }
