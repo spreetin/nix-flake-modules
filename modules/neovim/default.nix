@@ -20,7 +20,7 @@
 
       neovim_full = { pkgs, ... }: {
         home.packages = [
-          inputs.neovim-flake.packages.${pkgs.stdenv.hostPlatform.system}.default
+          inputs.neovim-flake.packages.${pkgs.stdenv.hostPlatform.system}.full
         ];
       };
 
