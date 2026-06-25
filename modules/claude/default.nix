@@ -10,9 +10,7 @@
       programs.claude-code = {
         enable = true;
         configDir = "${config.xdg.configHome}/claude";
-        agentsDir = ./agents;
         hooksDir = ./hooks;
-        skills = ./skills;
         lspServers = {
           typescript = {
             args = [

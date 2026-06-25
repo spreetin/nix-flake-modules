@@ -17,14 +17,6 @@
       url = "github:nix-community/nixvim";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    zsh-flake = {
-      url = "github:spreetin/zsh_config";
-      inputs = {
-        nixpkgs.follows = "nixpkgs";
-        home-manager.follows = "home-manager";
-        flake-parts.follows = "flake-parts";
-      };
-    };
     neovim-flake = {
       url = "github:spreetin/neovim_config";
       inputs = {
