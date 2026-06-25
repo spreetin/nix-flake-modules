@@ -37,7 +37,7 @@
                 shortname = if (hc.shortName == "") then name else hc.shortName;
                 uname = lib.toUpper (substring 0 1 shortname) + (substring 1 (stringLength shortname) shortname);
                 top = if (hc.fullName == "") then uname else hc.fullName;
-                fqdn = ((if cfg.useSSL then "https" else "http") + "://${name}.${cfg.domain}");
+                fqdn = (if cfg.useSSL then "https" else "http") + "://${name}.${cfg.domain}";
               in
               {
                 "${top}" = {
@@ -254,7 +254,7 @@
           enable = true;
           virtualHosts = lib.listToAttrs (
             builtins.map (item: {
-              name = (expand_name item.name);
+              name = expand_name item.name;
               value = mkVHost item.value;
             }) (lib.attrsToList cfg.subdomains)
           );
@@ -287,8 +287,8 @@
           ]
           ++ optional (cfg.latitude != null && cfg.longitude != null) {
             openmeteo = {
-              latitude = cfg.latitude;
-              longitude = cfg.longitude;
+              inherit (cfg) latitude;
+              inherit (cfg) longitude;
               timezone = config.time.timeZone;
               units = "metric";
               cache = 5;

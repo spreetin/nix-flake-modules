@@ -1,7 +1,8 @@
+{ inputs, ... }:
 {
   flake.modules = {
     nixos.niri =
-      { inputs, pkgs, ... }:
+      { pkgs, ... }:
       {
         imports = [ inputs.niri.nixosModules.niri ];
 
@@ -20,10 +21,12 @@
         ...
       }:
       {
+        imports = [ inputs.niri.homeModules.niri ];
+
         home = {
-          packages = with pkgs; [
-            fuzzel
-            xwayland-satellite-stable
+          packages = [
+            pkgs.fuzzel
+            inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.xwayland-satellite-stable
           ];
         };
 
@@ -37,7 +40,7 @@
               ];
               xwayland-satellite = {
                 enable = true;
-                path = lib.getExe pkgs.xwayland-satellite-stable;
+                path = lib.getExe inputs.niri.packages.${pkgs.stdenv.hostPlatform.system}.xwayland-satellite-stable;
               };
               prefer-no-csd = true;
               screenshot-path = "~/Pictures/Screenshots/Screenshot %Y-%m-%d %H-%M-%S.png";

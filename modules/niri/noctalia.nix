@@ -1,11 +1,10 @@
+{ inputs, ... }:
 {
   flake.modules = {
     homeManager.niri =
       {
-        inputs,
         pkgs,
         lib,
-        config,
         ...
       }:
       let

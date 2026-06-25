@@ -37,6 +37,24 @@
       url = "github:ogulcancelik/herdr";
       inputs.nixpkgs.follows = "nixpkgs";
     };
+    noctalia = {
+      # Pinned to the tip of the `legacy-v4` branch (last commit of the old
+      # `programs.noctalia-shell` module). `main` has moved to the v5
+      # `programs.noctalia` module with a different (TOML) settings schema.
+      url = "github:noctalia-dev/noctalia-shell/f816591afc2f2f606d1f0cf70b51e95c04a7a8aa";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+    niri = {
+      url = "github:sodiboo/niri-flake";
+    };
+    claude-plugins-official = {
+      url = "github:anthropics/claude-plugins-official";
+      flake = false;
+    };
+    devils-advocate = {
+      url = "github:brandonsimpson/devils-advocate";
+      flake = false;
+    };
   };
 
   outputs =
