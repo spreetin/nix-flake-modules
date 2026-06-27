@@ -31,6 +31,7 @@
         fend
         file
         fzf
+        gdu
         git-crypt
         glow
         gping
@@ -39,6 +40,7 @@
         gnutar
         gtt
         harlequin
+        htop
         iftop
         igrep
         iotop
