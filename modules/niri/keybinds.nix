@@ -65,6 +65,8 @@
         "XF86AudioPlay".action = spawn (noctalia "media playPause");
         "XF86AudioNext".action = spawn (noctalia "media next");
         "XF86AudioPrev".action = spawn (noctalia "media prev");
+        "XF86MonBrightnessUp".action = spawn (noctalia "brightness increase");
+        "XF86MonBrightnessDown".action = spawn (noctalia "brightness decrease");
 
         # The rest
         "Mod+Shift+Less".action = show-hotkey-overlay;

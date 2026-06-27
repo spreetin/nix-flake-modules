@@ -11,6 +11,12 @@
           package = pkgs.niri;
         };
 
+        # Brightness control: noctalia's backend shells out to brightnessctl.
+        # Its udev rule chgrp's /sys/class/backlight/*/brightness to the video
+        # group and adds g+w, so users in `video` can set brightness without root.
+        services.udev.packages = [ pkgs.brightnessctl ];
+        environment.systemPackages = [ pkgs.brightnessctl ];
+
         nixpkgs.overlays = [ inputs.niri.overlays.niri ];
         niri-flake.cache.enable = true;
       };
