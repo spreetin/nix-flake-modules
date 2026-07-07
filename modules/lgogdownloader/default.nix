@@ -20,6 +20,8 @@
       syncArgs = [
         "--no-color"
         "--no-unicode"
+        "--progress-interval"
+        (toString cfg.progressIntervalMs)
       ]
       ++ lib.optional cfg.download "--download"
       ++ lib.optional cfg.repair "--repair"
@@ -65,7 +67,8 @@
           fi
         fi
 
-        exec lgogdownloader ${lib.escapeShellArgs syncArgs}
+        set -o pipefail
+        lgogdownloader ${lib.escapeShellArgs syncArgs} 2>&1 | sed -u 's/.*\r//; /^$/d'
       '';
     in
     {
@@ -206,6 +209,17 @@
           description = "Include --update-cache in the sync call.";
         };
 
+        progressIntervalMs = lib.mkOption {
+          type = lib.types.ints.between 1 10000;
+          default = 10000;
+          description = ''
+            lgogdownloader --progress-interval, in milliseconds (1–10000).
+            Defaults to the 10s maximum: the progress bar is collapsed out of the
+            journal anyway (see the service script), so redrawing it slowly just
+            avoids wasted work — it does not affect what is logged.
+          '';
+        };
+
         extraArgs = lib.mkOption {
           type = lib.types.listOf lib.types.str;
           default = [ ];
@@ -246,7 +260,10 @@
           description = "GOG.com library sync (lgogdownloader)";
           after = [ "network-online.target" ];
           wants = [ "network-online.target" ];
-          path = [ cfg.package ];
+          path = [
+            cfg.package
+            pkgs.gnused
+          ];
           environment = {
             HOME = toString cfg.stateDir;
             XDG_CONFIG_HOME = toString cfg.stateDir;

@@ -138,6 +138,9 @@
               "login status checked" = has "--check-login-status" default;
               "credential login present" = has "lgogdownloader --login" default;
               "recaptcha error message" = has "required a reCAPTCHA" default;
+
+              "progress interval set" = has "--progress-interval" default;
+              "progress bar collapsed for journal" = has "s/.*\\r//" default;
               "reads password file" = has "/run/secrets/gog-password" default;
               "password piped not in argv" = !has "--password" default;
               "hardening ProtectSystem strict" = (svcOf default).ProtectSystem or null == "strict";
