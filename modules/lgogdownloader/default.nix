@@ -17,15 +17,23 @@
     let
       cfg = config.services.lgogdownloader;
 
-      syncArgs = [
+      commonArgs = [
         "--no-color"
         "--no-unicode"
+        "--platform"
+        cfg.platform
+        "--language"
+        cfg.language
         "--progress-interval"
         (toString cfg.progressIntervalMs)
       ]
-      ++ lib.optional cfg.download "--download"
-      ++ lib.optional cfg.repair "--repair"
-      ++ lib.optionals cfg.checkOrphans [
+      ++ cfg.extraArgs
+      ++ [
+        "--directory"
+        (toString cfg.directory)
+      ];
+
+      checkOrphansArgs = [
         (
           if cfg.checkOrphansFilter != null then
             "--check-orphans=${cfg.checkOrphansFilter}"
@@ -33,15 +41,34 @@
             "--check-orphans"
         )
       ]
-      ++ lib.optional (cfg.checkOrphans && cfg.deleteOrphans) "--delete-orphans"
-      ++ lib.optional cfg.updateCache "--update-cache"
-      ++ cfg.extraArgs
-      ++ [
-        "--directory"
-        (toString cfg.directory)
-      ];
+      ++ lib.optional cfg.deleteOrphans "--delete-orphans";
+
+      passes =
+        lib.optional cfg.updateCache [ "--update-cache" ]
+        ++ lib.optional cfg.download [ "--download" ]
+        ++ lib.optional cfg.repair [ "--repair" ]
+        ++ lib.optional cfg.checkOrphans checkOrphansArgs;
+
+      passLines = lib.concatMapStringsSep "\n" (p: "run ${lib.escapeShellArgs p}") passes;
 
       runScript = ''
+        set -o pipefail
+
+        # One lgogdownloader invocation per operation, shared args appended. The
+        # progress bar is redrawn with carriage returns; sent straight to the
+        # journal each redraw logs as an opaque "[NNB blob data]" line, so collapse
+        # each CR-updated line to its final state and drop the blanks. Any pass
+        # failing aborts the whole run, so the destructive orphan pass never runs
+        # after a failed or partial download.
+        run() {
+          echo "lgogdownloader: === lgogdownloader $* ==="
+          if ! lgogdownloader "$@" ${lib.escapeShellArgs commonArgs} 2>&1 | sed -u 's/.*\r//; /^$/d'; then
+            echo "ERROR: 'lgogdownloader $*' failed; aborting remaining passes so orphan" >&2
+            echo "deletion never runs after an incomplete download." >&2
+            exit 1
+          fi
+        }
+
         if lgogdownloader --check-login-status; then
           echo "lgogdownloader: existing GOG session valid (token refreshed)."
         else
@@ -67,8 +94,7 @@
           fi
         fi
 
-        set -o pipefail
-        lgogdownloader ${lib.escapeShellArgs syncArgs} 2>&1 | sed -u 's/.*\r//; /^$/d'
+        ${passLines}
       '';
     in
     {
@@ -217,6 +243,31 @@
             Defaults to the 10s maximum: the progress bar is collapsed out of the
             journal anyway (see the service script), so redrawing it slowly just
             avoids wasted work — it does not affect what is logged.
+          '';
+        };
+
+        platform = lib.mkOption {
+          type = lib.types.str;
+          default = "w+l";
+          example = "w+l+m";
+          description = ''
+            lgogdownloader --platform value (e.g. "w+l", "w+l+m", "all"). Scopes
+            BOTH downloads and the orphan check. Set it to match the platforms you
+            keep locally: files for platforms outside this value are treated as
+            orphans and, with deleteOrphans, DELETED.
+          '';
+        };
+
+        language = lib.mkOption {
+          type = lib.types.str;
+          default = "en";
+          example = "en+de+fr";
+          description = ''
+            lgogdownloader --language value (e.g. "en", "en+de", "all"). Scopes
+            BOTH downloads and the orphan check, exactly like `platform`. Set it to
+            match the languages you keep locally, or the orphan pass will treat
+            out-of-scope language files as orphans and, with deleteOrphans, DELETE
+            them.
           '';
         };
 

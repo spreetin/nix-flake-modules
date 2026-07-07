@@ -119,12 +119,23 @@
               "orphan filter applied" = has "--check-orphans=\\.zip$" (evalModule {
                 checkOrphansFilter = ''\.zip$'';
               });
-              "extraArgs appended" = has "--platform l" (evalModule {
+              "extraArgs appended" = has "--threads 8" (evalModule {
                 extraArgs = [
-                  "--platform"
-                  "l"
+                  "--threads"
+                  "8"
                 ];
               });
+              "platform arg set" = has "--platform w+l" default;
+              "language arg set" = has "--language en" default;
+              # Each operation is its own invocation (mutually-exclusive in lgogdownloader).
+              "download is its own pass" = has "run --download" default;
+              "update-cache is its own pass" = has "run --update-cache" default;
+              # Orphan removal must come after download so nothing current is deleted.
+              "download precedes orphan check" = lib.hasInfix "--download" (
+                lib.head (lib.splitString "--check-orphans" (scriptOf default))
+              );
+              # A failed pass aborts before the destructive orphan pass.
+              "fail-fast before orphan deletion" = has "aborting remaining passes" default;
               "orphan assertion fires" = assertionFails "deleteOrphans requires checkOrphans" (evalModule {
                 checkOrphans = false;
                 deleteOrphans = true;
