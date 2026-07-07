@@ -367,8 +367,8 @@
         "nixpkgs": "nixpkgs_2",
         "nixvim": "nixvim",
         "noctalia": "noctalia",
-        "treefmt-nix": "treefmt-nix_2",
-        "zsh-flake": "zsh-flake"
+        "taskview": "taskview",
+        "treefmt-nix": "treefmt-nix_2"
       }
     },
     "systems": {
@@ -399,6 +399,23 @@
       "original": {
         "owner": "nix-systems",
         "repo": "default-linux",
+        "type": "github"
+      }
+    },
+    "taskview": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1782687233,
+        "narHash": "sha256-JdcW/KZ1ILLPwPKGvia+FKxEyBz6m79enB4ZQ4CtIAM=",
+        "owner": "Gimanh",
+        "repo": "taskview-community",
+        "rev": "9b08c82548b0a7300dafa44d912ee6a349dbb680",
+        "type": "github"
+      },
+      "original": {
+        "owner": "Gimanh",
+        "ref": "v1.48.7",
+        "repo": "taskview-community",
         "type": "github"
       }
     },
@@ -474,32 +491,6 @@
       "original": {
         "owner": "Supreeeme",
         "repo": "xwayland-satellite",
-        "type": "github"
-      }
-    },
-    "zsh-flake": {
-      "inputs": {
-        "flake-parts": [
-          "flake-parts"
-        ],
-        "home-manager": [
-          "home-manager"
-        ],
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1781082382,
-        "narHash": "sha256-zZNLB8LSqnx7uXGoEzrJNtNlDE2FGhXFCd+Sqcs83c8=",
-        "owner": "spreetin",
-        "repo": "zsh_config",
-        "rev": "5384425a0ad9f95ece431b111836a62d5fb817b7",
-        "type": "github"
-      },
-      "original": {
-        "owner": "spreetin",
-        "repo": "zsh_config",
         "type": "github"
       }
     }

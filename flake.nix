@@ -47,6 +47,12 @@
       url = "github:brandonsimpson/devils-advocate";
       flake = false;
     };
+    taskview = {
+      # TaskView Community (task/project manager), pinned to a release tag.
+      # Bump together with `version` + pnpmDeps hash in modules/taskview/_package.nix.
+      url = "github:Gimanh/taskview-community/v1.48.7";
+      flake = false;
+    };
   };
 
   outputs =
