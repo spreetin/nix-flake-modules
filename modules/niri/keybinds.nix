@@ -108,6 +108,12 @@
             title = "Open Thunar";
           };
         };
+        "Mod+Shift+K" = {
+          action = spawn "free-camera";
+          hotkey-overlay = {
+            title = "Free the webcam (USB reset — kick current user)";
+          };
+        };
         #"Mod+M".action = spawn-sh "killall .waybar-wrapped || waybar";
         "Mod+Left".action = focus-column-left;
         "Mod+Down".action = focus-window-or-workspace-down;
