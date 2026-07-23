@@ -19,11 +19,23 @@
           recommendedProxySettings = true;
           proxyWebsockets = true;
         };
-        listen = map (x: {
-          addr = x;
-          port = if cfg.useSSL then 443 else 80;
-          ssl = cfg.useSSL;
-        }) (cfg.host ++ item.extraHosts);
+        # With useSSL the non-ssl port-80 entries feed the forceSSL redirect
+        # server block; without them nginx falls back to listening on *:8000.
+        listen = concatMap (
+          x:
+          [
+            {
+              addr = x;
+              port = if cfg.useSSL then 443 else 80;
+              ssl = cfg.useSSL;
+            }
+          ]
+          ++ optional cfg.useSSL {
+            addr = x;
+            port = 80;
+            ssl = false;
+          }
+        ) (cfg.host ++ item.extraHosts);
       };
       expand_name = name: "${name}.${cfg.domain}";
       mkHomepageServices =
