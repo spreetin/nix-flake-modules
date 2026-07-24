@@ -39,11 +39,11 @@
         gnused
         gnutar
         gtt
-        harlequin
         htop
         iftop
         igrep
         iotop
+        lazydocker
         lazygit
         lazyjournal
         libsecret
@@ -59,11 +59,14 @@
         programmer-calculator
         pvetui
         reddix
+        rfc-reader
         rgx
         ripgrep
         sshfs
         sqlit-tui
+        superfile
         systemctl-tui
+        tabiew
         tldr
         traceroute
         unzip

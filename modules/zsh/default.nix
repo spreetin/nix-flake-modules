@@ -12,9 +12,20 @@
       }:
       let
         suffixAliases = {
-          md = "glow -p";
-          json = "jq .";
-          log = "less +G";
+          #md = "${pkgs.glow}/bin/glow -p";
+          md = "${pkgs.frogmouth}/bin/frogmouth";
+          json = "${pkgs.jq}/bin/jq .";
+          #log = "${pkgs.less}/bin/less +G";
+          log = "${pkgs.lnav}/bin/lnav";
+          sqlite = "${pkgs.sqlit-tui}/bin/sqlit --db-type sqlite --file-path";
+          csv = "${pkgs.tabiew}/bin/tw";
+          tsv = "${pkgs.tabiew}/bin/tw";
+          xls = "${pkgs.xleak}/bin/xleak -i";
+          xlsx = "${pkgs.xleak}/bin/xleak -i";
+          pdf = "${pkgs.pdf-cli}/bin/pdf-cli";
+          epub = "${pkgs.pdf-cli}/bin/pdf-cli";
+          docx = "${pkgs.pdf-cli}/bin/pdf-cli";
+          html = "${pkgs.pdf-cli}/bin/pdf-cli";
         };
         renderAlias = ext: cmd: "alias -s ${ext}=${lib.escapeShellArg cmd}";
       in
