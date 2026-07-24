@@ -6,15 +6,6 @@
       pkgs,
       ...
     }:
-    let
-      # kitty #10102 (https://github.com/kovidgoyal/kitty/issues/10102): the config
-      # auto-reload watcher (`kitten __watch_conf__`) recursively watches the directories
-      # of kitty.conf and every `include`d file. Our config `include`s theme files from
-      # /nix/store, so it recursively watches the entire store and leaks inotify watches
-      # until `fs.inotify.max_user_watches` is exhausted (ENOSPC for every app on the user).
-      # Fixed upstream in kitty 0.47.2 (watching made non-recursive).
-      kittyNeedsInotifyWorkaround = lib.versionOlder pkgs.kitty.version "0.47.2";
-    in
     {
       home.file = {
         "${config.xdg.configHome}/kitty/open-actions.conf".text = ''
@@ -64,13 +55,6 @@
           kitty_mod = "ctrl+shift";
           allow_remote_control = true;
           dynamic_title = true;
-        }
-        # Workaround for the inotify-watch leak described above: `-1` disables config
-        # auto-reload so kitty never spawns the leaking `kitten __watch_conf__` process.
-        # Trade-off: no live config reload (reload manually with ctrl+shift+f5, or rebuild).
-        # Self-removing: drops out automatically once kitty >= 0.47.2 (see warning below).
-        // lib.optionalAttrs kittyNeedsInotifyWorkaround {
-          auto_reload_config = "-1";
         };
         themeFile = "Catppuccin-Mocha";
         keybindings = {
@@ -148,14 +132,5 @@
     ";
 
       };
-
-      # Once kitty reaches the fixed version the workaround above is skipped, and this
-      # fires at evaluation time to remind you to delete it.
-      warnings = lib.optional (!kittyNeedsInotifyWorkaround) ''
-        kitty is now ${pkgs.kitty.version} (>= 0.47.2): the `auto_reload_config = "-1"`
-        inotify-leak workaround in modules/kitty/default.nix is no longer needed and can be
-        cleanly removed. Delete the `kittyNeedsInotifyWorkaround` let-binding, the
-        `lib.optionalAttrs` block in `settings`, and this `warnings` entry. (kitty #10102)
-      '';
     };
 }
