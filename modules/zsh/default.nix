@@ -11,6 +11,8 @@
         ...
       }:
       let
+        imgViewer = "${pkgs.timg}/bin/timg";
+        videoPlayer = imgViewer;
         suffixAliases = {
           #md = "${pkgs.glow}/bin/glow -p";
           md = "${pkgs.frogmouth}/bin/frogmouth";
@@ -26,6 +28,24 @@
           epub = "${pkgs.pdf-cli}/bin/pdf-cli";
           docx = "${pkgs.pdf-cli}/bin/pdf-cli";
           html = "${pkgs.pdf-cli}/bin/pdf-cli";
+          jpg = imgViewer;
+          jpeg = imgViewer;
+          png = imgViewer;
+          gif = imgViewer;
+          bmp = imgViewer;
+          xpm = imgViewer;
+          avi = videoPlayer;
+          mp4 = videoPlayer;
+          wmv = videoPlayer;
+          mkv = videoPlayer;
+          mpg = videoPlayer;
+          mpeg = videoPlayer;
+          flv = videoPlayer;
+          m2v = videoPlayer;
+          mov = videoPlayer;
+          webm = videoPlayer;
+          mts = videoPlayer;
+          m4v = videoPlayer;
         };
         renderAlias = ext: cmd: "alias -s ${ext}=${lib.escapeShellArg cmd}";
       in
