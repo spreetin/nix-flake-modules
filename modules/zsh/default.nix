@@ -14,8 +14,8 @@
         imgViewer = "${pkgs.timg}/bin/timg";
         videoPlayer = imgViewer;
         suffixAliases = {
-          #md = "${pkgs.glow}/bin/glow -p";
-          md = "${pkgs.frogmouth}/bin/frogmouth";
+          md = "${pkgs.glow}/bin/glow -p";
+          #md = "${pkgs.frogmouth}/bin/frogmouth";
           json = "${pkgs.jq}/bin/jq .";
           #log = "${pkgs.less}/bin/less +G";
           log = "${pkgs.lnav}/bin/lnav";
