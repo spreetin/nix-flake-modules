@@ -8,6 +8,23 @@
     with lib;
     let
       cfg = config.spreetin.vhosts;
+      # With useSSL the non-ssl port-80 entries feed the forceSSL redirect
+      # server block; without them nginx falls back to listening on *:8000.
+      mkListen = concatMap (
+        addr:
+        [
+          {
+            inherit addr;
+            port = if cfg.useSSL then 443 else 80;
+            ssl = cfg.useSSL;
+          }
+        ]
+        ++ optional cfg.useSSL {
+          inherit addr;
+          port = 80;
+          ssl = false;
+        }
+      );
       mkVHost = item: {
         useACMEHost = mkIf cfg.useSSL "${cfg.domain}";
         forceSSL = mkIf cfg.useSSL true;
@@ -19,23 +36,7 @@
           recommendedProxySettings = true;
           proxyWebsockets = true;
         };
-        # With useSSL the non-ssl port-80 entries feed the forceSSL redirect
-        # server block; without them nginx falls back to listening on *:8000.
-        listen = concatMap (
-          x:
-          [
-            {
-              addr = x;
-              port = if cfg.useSSL then 443 else 80;
-              ssl = cfg.useSSL;
-            }
-          ]
-          ++ optional cfg.useSSL {
-            addr = x;
-            port = 80;
-            ssl = false;
-          }
-        ) (cfg.host ++ item.extraHosts);
+        listen = mkListen (cfg.host ++ item.extraHosts);
       };
       expand_name = name: "${name}.${cfg.domain}";
       mkHomepageServices =
@@ -213,6 +214,35 @@
             description = "Hostname (or IP) to bind to";
             default = [ "0.0.0.0" ];
           };
+          listen = mkOption {
+            type = types.listOf (types.attrsOf types.anything);
+            readOnly = true;
+            default = mkListen cfg.host;
+            defaultText = literalExpression "one ssl and one port-80 entry per address in `host`";
+            description = ''
+              The listen set every generated vhost binds, exposed for vhosts
+              this module does NOT generate.
+
+              A service whose own NixOS module owns its nginx vhost cannot be a
+              `subdomains` entry -- that vhost carries config a plain proxy
+              cannot replicate (dawarich's static-asset `root` + try_files,
+              onlyoffice's `alias` locations serving the editor out of the
+              store). Naming the module's vhost directly is correct, but it then
+              keeps nginx's default wildcard listen instead of these addresses.
+
+              That silently breaks it. The kernel delivers a connection to the
+              most specific bound socket, so a request arriving on an address in
+              `host` never reaches a wildcard-only server block -- it falls
+              through to that socket's default server and gets served by the
+              wrong application entirely. Assign this to the module's vhost:
+
+                services.nginx.virtualHosts.''${theHost} = {
+                  inherit (config.spreetin.vhosts) listen;
+                  useACMEHost = config.spreetin.vhosts.domain;
+                  forceSSL = true;
+                };
+            '';
+          };
           subdomains = mkOption {
             type = types.attrsOf subdomain_module;
             default = { };
@@ -264,12 +294,22 @@
         };
         services.nginx = {
           enable = true;
-          virtualHosts = lib.listToAttrs (
-            builtins.map (item: {
-              name = expand_name item.name;
-              value = mkVHost item.value;
-            }) (lib.attrsToList cfg.subdomains)
-          );
+          virtualHosts =
+            lib.listToAttrs (
+              builtins.map (item: {
+                name = expand_name item.name;
+                value = mkVHost item.value;
+              }) (lib.attrsToList cfg.subdomains)
+            )
+            // {
+              "_" = {
+                default = true;
+                listen = mkListen cfg.host;
+                addSSL = mkIf cfg.useSSL true;
+                useACMEHost = mkIf cfg.useSSL "${cfg.domain}";
+                extraConfig = "return 444;";
+              };
+            };
         };
         services.homepage-dashboard = mkIf (lessThan 0 (length mkHomepageServices)) {
           openFirewall = false;
