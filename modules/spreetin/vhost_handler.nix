@@ -36,6 +36,7 @@
           recommendedProxySettings = true;
           proxyWebsockets = true;
         };
+        kTLS = true;
         listen = mkListen (cfg.host ++ item.extraHosts);
       };
       expand_name = name: "${name}.${cfg.domain}";
