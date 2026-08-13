@@ -73,54 +73,56 @@
           description = "FQDN for services that is set up manually to add to DNS";
         };
       };
-      config.spreetin = {
-        extraHosts = map (x: x.name) (filter (x: !x.value.generateVhost) service_list);
-        backupplatser =
-          lib.foldAttrs
-            (i: acc: {
-              paths = acc.paths ++ i.paths;
-              postgres = acc.postgres ++ i.postgres;
-              mysql = acc.mysql ++ i.mysql;
-            })
-            {
-              paths = [ ];
-              postgres = [ ];
-              mysql = [ ];
-            }
-            (
-              map (x: {
-                paths = x.backupFiles;
-                postgres =
-                  if (x.backupDB.db != null && x.backupDB.type == "postgres") then [ x.backupDB.db ] else [ ];
+      config = {
+        spreetin = {
+          extraHosts = map (x: x.name) (filter (x: !x.value.generateVhost) service_list);
+          backupplatser =
+            lib.foldAttrs
+              (i: acc: {
+                paths = acc.paths ++ i.paths;
+                postgres = acc.postgres ++ i.postgres;
+                mysql = acc.mysql ++ i.mysql;
+              })
+              {
+                paths = [ ];
+                postgres = [ ];
+                mysql = [ ];
+              }
+              (
+                map (x: {
+                  paths = x.backupFiles;
+                  postgres =
+                    if (x.backupDB.db != null && x.backupDB.type == "postgres") then [ x.backupDB.db ] else [ ];
 
-                mysql = if (x.backupDB.db != null && x.backupDB.type == "mysql") then [ x.backupDB.db ] else [ ];
-              }) (map (y: y.value) service_list)
+                  mysql = if (x.backupDB.db != null && x.backupDB.type == "mysql") then [ x.backupDB.db ] else [ ];
+                }) (map (y: y.value) service_list)
+              );
+          vhosts = lib.mkIf cfg.vhosts.enable {
+            subdomains = lib.listToAttrs (
+              map (x: {
+                inherit (x) name;
+                value = {
+                  inherit (x.value) port;
+                  inherit (x.value) ip;
+                };
+              }) (filter (i: i.value.generateVhost) service_list)
             );
-        vhosts = lib.mkIf cfg.vhosts.enable {
-          subdomains = lib.listToAttrs (
-            map (x: {
-              inherit (x) name;
-              value = {
-                inherit (x.value) port;
-                inherit (x.value) ip;
-              };
-            }) (filter (i: i.value.generateVhost) service_list)
+          };
+        };
+        services = {
+          nginx.virtualHosts = lib.mkIf cfg.vhosts.enable (
+            builtins.listToAttrs (
+              map (x: {
+                name = "${x}";
+                value = {
+                  listenAddresses = cfg.vhosts.host;
+                  useACMEHost = lib.mkIf cfg.vhost.useSSL "${cfg.vhost.domain}";
+                  forceSSL = lib.mkIf cfg.vhost.useSSL true;
+                };
+              }) (filter (x: !cfg.services."${x}".internalOnly) cfg.extraHosts)
+            )
           );
         };
-      };
-      services = {
-        nginx.virtualHosts = lib.mkIf cfg.vhosts.enable (
-          builtins.listToAttrs (
-            map (x: {
-              name = "${x}";
-              value = {
-                listenAddresses = cfg.vhosts.host;
-                useACMEHost = lib.mkIf cfg.vhost.useSSL "${cfg.vhost.domain}";
-                forceSSL = lib.mkIf cfg.vhost.useSSL true;
-              };
-            }) (filter (x: !cfg.services."${x}".internalOnly) cfg.extraHosts)
-          )
-        );
       };
     };
 }
