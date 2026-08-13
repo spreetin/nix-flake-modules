@@ -73,7 +73,7 @@
           description = "FQDN for services that is set up manually to add to DNS";
         };
       };
-      spreetin = {
+      config.spreetin = {
         extraHosts = map (x: x.name) (filter (x: !x.value.generateVhost) service_list);
         backupplatser =
           lib.foldAttrs
