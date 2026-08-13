@@ -34,6 +34,7 @@
                   type = types.enum [
                     "postgres"
                     "mysql"
+                    "mongo"
                   ];
                 };
                 db = mkOption {
@@ -69,6 +70,11 @@
             default = [ ];
             description = "MySQL/MariaDB databases to dump and backup";
           };
+          mongo = mkOption {
+            type = types.listOf types.str;
+            default = [ ];
+            description = "MongoDB databases to dump and backup";
+          };
         };
         extraHosts = mkOption {
           type = types.listOf types.str;
@@ -88,6 +94,8 @@
                 if (x.backupDB.db != null && x.backupDB.type == "postgres") then [ x.backupDB.db ] else [ ];
 
               mysql = if (x.backupDB.db != null && x.backupDB.type == "mysql") then [ x.backupDB.db ] else [ ];
+
+              mongo = if (x.backupDB.db != null && x.backupDB.type == "mongo") then [ x.backupDB.db ] else [ ];
             }) (map (y: y.value) service_list)
           );
           vhosts = lib.mkIf cfg.vhosts.enable {
