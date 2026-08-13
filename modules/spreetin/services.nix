@@ -5,51 +5,54 @@
     let
       service_list = lib.attrsToList config.spreetin.services;
       cfg = config.spreetin;
+      service = types.submodule {
+        options = {
+          port = mkOption {
+            type = types.int;
+          };
+          ip = mkOption {
+            type = types.str;
+            default = "127.0.0.1";
+          };
+          generateVhost = mkOption {
+            type = types.bool;
+            default = true;
+            description = "Whether to set up a subdomain vhost for the service";
+          };
+          internalOnly = mkOption {
+            type = types.bool;
+            default = false;
+            description = "Service is only internal, ignore all nginx setup";
+          };
+          backupFiles = mkOption {
+            type = types.coercedTo types.str (f: [ f ]) (types.listOf types.str);
+          };
+          backupDB = mkOption {
+            type = types.submodule {
+              options = {
+                type = mkOption {
+                  type = types.enum [
+                    "postgres"
+                    "mysql"
+                  ];
+                };
+                db = mkOption {
+                  type = types.nullOr types.str;
+                  default = null;
+                };
+              };
+            };
+          };
+        };
+      };
+
     in
     {
       options.spreetin = {
-        services = mkOption (
-          types.submodule {
-            options = {
-              port = mkOption {
-                type = types.int;
-              };
-              ip = mkOption {
-                type = types.str;
-                default = "127.0.0.1";
-              };
-              generateVhost = mkOption {
-                type = types.bool;
-                default = true;
-                description = "Whether to set up a subdomain vhost for the service";
-              };
-              internalOnly = mkOption {
-                type = types.bool;
-                default = false;
-                description = "Service is only internal, ignore all nginx setup";
-              };
-              backupFiles = mkOption {
-                type = types.coercedTo types.str (f: [ f ]) (types.listOf types.str);
-              };
-              backupDB = types.nullOr (
-                types.submodule {
-                  options = {
-                    type = mkOption {
-                      type = types.enum [
-                        "postgres"
-                        "mysql"
-                      ];
-                    };
-                    db = mkOption {
-                      type = types.nullOr types.str;
-                      default = null;
-                    };
-                  };
-                }
-              );
-            };
-          }
-        );
+        services = mkOption {
+          type = types.attrsOf service;
+          default = { };
+        };
         backuplocations = {
           paths = mkOption {
             type = types.listOf types.str;
