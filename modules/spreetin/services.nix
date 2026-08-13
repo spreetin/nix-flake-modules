@@ -78,7 +78,7 @@
       };
       config = {
         spreetin = {
-          extraHosts = map (x: x.name) (filter (x: !x.value.generateVhost) service_list);
+          extraHosts = map (x: x.name) (filter (x: !x.value.internalOnly) service_list);
           backuplocations = lib.foldAttrs (item: acc: item ++ acc) [ ] (
             map (x: {
               paths = x.backupFiles;
