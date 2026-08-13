@@ -1,6 +1,6 @@
 {
   flake.modules.nixos.spreetin =
-    { lib, ... }:
+    { config, lib, ... }:
     with lib;
     let
       service_list = lib.attrsToList config.spreetin.services;
