@@ -119,8 +119,8 @@
                 name = "${x}";
                 value = {
                   listenAddresses = cfg.vhosts.host;
-                  useACMEHost = lib.mkIf cfg.vhost.useSSL "${cfg.vhost.domain}";
-                  forceSSL = lib.mkIf cfg.vhost.useSSL true;
+                  useACMEHost = lib.mkIf cfg.vhosts.useSSL "${cfg.vhosts.domain}";
+                  forceSSL = lib.mkIf cfg.vhosts.useSSL true;
                 };
               }) (filter (x: !cfg.services."${x}".internalOnly) cfg.extraHosts)
             )
