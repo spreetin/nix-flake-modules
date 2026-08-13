@@ -293,69 +293,74 @@
           };
           acceptTerms = true;
         };
-        services.nginx = {
-          enable = true;
-          virtualHosts =
-            lib.listToAttrs (
-              builtins.map (item: {
-                name = expand_name item.name;
-                value = mkVHost item.value;
-              }) (lib.attrsToList cfg.subdomains)
-            )
-            // {
-              "_" = {
-                default = true;
-                listen = mkListen cfg.host;
-                addSSL = mkIf cfg.useSSL true;
-                useACMEHost = mkIf cfg.useSSL "${cfg.domain}";
-                extraConfig = "return 444;";
-              };
-            };
+        spreetin.backuplocations = mkIf cfg.useSSL {
+          paths = "/var/lib/acme";
         };
-        services.homepage-dashboard = mkIf (lessThan 0 (length mkHomepageServices)) {
-          openFirewall = false;
-          allowedHosts =
-            #"0.0.0.0:"
-            #+ (toString config.services.homepage-dashboard.listenPort) + "," +
-            "127.0.0.1:" + (toString config.services.homepage-dashboard.listenPort) + "," + cfg.homepageAdress;
-          widgets = [
-            {
-              glances = {
-                url = "https://127.0.0.1:" + (toString config.services.glances.port);
-                version = 4;
-                cpu = true;
-                mem = true;
-                uptime = true;
-                disk = "/disk";
+        services = {
+          nginx = {
+            enable = true;
+            virtualHosts =
+              lib.listToAttrs (
+                builtins.map (item: {
+                  name = expand_name item.name;
+                  value = mkVHost item.value;
+                }) (lib.attrsToList cfg.subdomains)
+              )
+              // {
+                "_" = {
+                  default = true;
+                  listen = mkListen cfg.host;
+                  addSSL = mkIf cfg.useSSL true;
+                  useACMEHost = mkIf cfg.useSSL "${cfg.domain}";
+                  extraConfig = "return 444;";
+                };
               };
-            }
-            {
-              search = {
-                provider = "custom";
-                url = "https://search.nixos.org/packages?channel=unstable&query=";
-                target = "_blank";
-                focus = true;
-              };
-            }
-          ]
-          ++ optional (cfg.latitude != null && cfg.longitude != null) {
-            openmeteo = {
-              inherit (cfg) latitude;
-              inherit (cfg) longitude;
-              timezone = config.time.timeZone;
-              units = "metric";
-              cache = 5;
-            };
           };
-          services = mkHomepageServices;
-        };
-        services.glances = mkIf config.services.homepage-dashboard.enable {
-          enable = true;
-          openFirewall = true;
-          extraArgs = [
-            "--webserver"
-            "--disable-webui"
-          ];
+          homepage-dashboard = mkIf (lessThan 0 (length mkHomepageServices)) {
+            openFirewall = false;
+            allowedHosts =
+              #"0.0.0.0:"
+              #+ (toString config.services.homepage-dashboard.listenPort) + "," +
+              "127.0.0.1:" + (toString config.services.homepage-dashboard.listenPort) + "," + cfg.homepageAdress;
+            widgets = [
+              {
+                glances = {
+                  url = "https://127.0.0.1:" + (toString config.services.glances.port);
+                  version = 4;
+                  cpu = true;
+                  mem = true;
+                  uptime = true;
+                  disk = "/disk";
+                };
+              }
+              {
+                search = {
+                  provider = "custom";
+                  url = "https://search.nixos.org/packages?channel=unstable&query=";
+                  target = "_blank";
+                  focus = true;
+                };
+              }
+            ]
+            ++ optional (cfg.latitude != null && cfg.longitude != null) {
+              openmeteo = {
+                inherit (cfg) latitude;
+                inherit (cfg) longitude;
+                timezone = config.time.timeZone;
+                units = "metric";
+                cache = 5;
+              };
+            };
+            services = mkHomepageServices;
+          };
+          glances = mkIf config.services.homepage-dashboard.enable {
+            enable = true;
+            openFirewall = true;
+            extraArgs = [
+              "--webserver"
+              "--disable-webui"
+            ];
+          };
         };
       };
     };
