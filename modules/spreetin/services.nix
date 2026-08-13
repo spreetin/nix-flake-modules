@@ -8,7 +8,7 @@
     in
     {
       options.spreetin = {
-        services = types.attrsOf (
+        services = mkOption (
           types.submodule {
             options = {
               port = mkOption {
