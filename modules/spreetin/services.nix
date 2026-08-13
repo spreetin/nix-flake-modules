@@ -79,7 +79,7 @@
       config = {
         spreetin = {
           extraHosts = map (x: x.name) (filter (x: !x.value.generateVhost) service_list);
-          backupplatser =
+          backuplocations =
             lib.foldAttrs
               (i: acc: {
                 paths = acc.paths ++ i.paths;
