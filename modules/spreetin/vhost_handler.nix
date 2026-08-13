@@ -262,7 +262,7 @@
             default = "homepage.${cfg.domain}";
           };
           latitude = mkOption {
-            type = types.str or types.null;
+            type = types.nullOr types.str;
             description = "Current latitude";
             default = null;
           };
@@ -294,7 +294,7 @@
           acceptTerms = true;
         };
         spreetin.backuplocations = mkIf cfg.useSSL {
-          paths = "/var/lib/acme";
+          paths = [ "/var/lib/acme" ];
         };
         services = {
           nginx = {
