@@ -63,7 +63,6 @@
         rgx
         ripgrep
         sshfs
-        sqlit-tui
         superfile
         systemctl-tui
         tabiew
