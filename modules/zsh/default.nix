@@ -19,7 +19,7 @@
           json = "${pkgs.jq}/bin/jq .";
           #log = "${pkgs.less}/bin/less +G";
           log = "${pkgs.lnav}/bin/lnav";
-          sqlite = "${pkgs.sqlit-tui}/bin/sqlit --db-type sqlite --file-path";
+          #sqlite = "${pkgs.sqlit-tui}/bin/sqlit --db-type sqlite --file-path";
           csv = "${pkgs.tabiew}/bin/tw";
           tsv = "${pkgs.tabiew}/bin/tw";
           xls = "${pkgs.xleak}/bin/xleak -i";
