@@ -96,6 +96,9 @@
             title = "Open a terminal: kitty";
           };
         };
+        "Menu" = {
+          action = spawn "kitty";
+        };
         "Mod+Ctrl+Return" = {
           action = spawn (lib.getExe tmuxRestore);
           hotkey-overlay = {
