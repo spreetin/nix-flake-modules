@@ -102,9 +102,7 @@
           _props.hotkey-overlay-title = "Open a terminal: kitty";
           spawn = [ "kitty" ];
         };
-        "Menu" = {
-          action = spawn "kitty";
-        };
+        "Menu".spawn = [ "kitty" ];
         "Mod+Ctrl+Return" = {
           _props.hotkey-overlay-title = "Restore tmux sessions from ${tmuxRestoreHost} (one kitty window each)";
           spawn = [ (lib.getExe tmuxRestore) ];
