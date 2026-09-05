@@ -8,6 +8,9 @@
           pkgs.nixfmt
           pkgs.statix
           pkgs.deadnix
+          pkgs.python3
+          pkgs.pyright
+          pkgs.uv
         ];
         inputsFrom = [ config.treefmt.build.devShell ];
       };
