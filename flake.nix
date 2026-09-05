@@ -36,9 +36,6 @@
       url = "github:noctalia-dev/noctalia-shell/f816591afc2f2f606d1f0cf70b51e95c04a7a8aa";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-    niri = {
-      url = "github:sodiboo/niri-flake";
-    };
     claude-plugins-official = {
       url = "github:anthropics/claude-plugins-official";
       flake = false;
