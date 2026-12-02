@@ -29,7 +29,7 @@
           settings = {
             prefer-no-csd = { };
             screenshot-path = "~/Pictures/Screenshots/Screenshot %Y-%m-%d %H-%M-%S.png";
-            spawn-at-startup = [ "noctalia-shell" ];
+            spawn-at-startup = [ "noctalia" ];
             xwayland-satellite.path = lib.getExe pkgs.xwayland-satellite;
             hotkey-overlay.skip-at-startup = { };
             input = {

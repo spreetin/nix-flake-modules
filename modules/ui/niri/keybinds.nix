@@ -6,12 +6,14 @@
       ...
     }:
     let
+      # v5 replaced `noctalia-shell ipc call <target> <verb>` with a flat
+      # `noctalia msg <command>` vocabulary, so both the binary and every verb
+      # below changed name.
       noctalia =
         cmd:
         [
-          "noctalia-shell"
-          "ipc"
-          "call"
+          "noctalia"
+          "msg"
         ]
         ++ (pkgs.lib.splitString " " cmd);
 
@@ -54,18 +56,18 @@
     {
       wayland.windowManager.niri.settings.binds = {
         # Noctalia binds
-        "Mod+Space".spawn = noctalia "launcher toggle";
-        "Mod+U".spawn = noctalia "controlCenter toggle";
-        "Mod+Ctrl+V".spawn = noctalia "launcher clipboard";
-        "Mod+Shift+E".spawn = noctalia "sessionMenu toggle";
-        "XF86AudioRaiseVolume".spawn = noctalia "volume increase";
-        "XF86AudioLowerVolume".spawn = noctalia "volume decrease";
-        "XF86AudioMute".spawn = noctalia "volume muteOutput";
-        "XF86AudioPlay".spawn = noctalia "media playPause";
+        "Mod+Space".spawn = noctalia "panel-toggle launcher";
+        "Mod+U".spawn = noctalia "panel-toggle control-center";
+        "Mod+Ctrl+V".spawn = noctalia "panel-toggle clipboard";
+        "Mod+Shift+E".spawn = noctalia "panel-toggle session";
+        "XF86AudioRaiseVolume".spawn = noctalia "volume-up";
+        "XF86AudioLowerVolume".spawn = noctalia "volume-down";
+        "XF86AudioMute".spawn = noctalia "volume-mute";
+        "XF86AudioPlay".spawn = noctalia "media toggle";
         "XF86AudioNext".spawn = noctalia "media next";
-        "XF86AudioPrev".spawn = noctalia "media prev";
-        "XF86MonBrightnessUp".spawn = noctalia "brightness increase";
-        "XF86MonBrightnessDown".spawn = noctalia "brightness decrease";
+        "XF86AudioPrev".spawn = noctalia "media previous";
+        "XF86MonBrightnessUp".spawn = noctalia "brightness-up";
+        "XF86MonBrightnessDown".spawn = noctalia "brightness-down";
 
         # The rest
         "Mod+Shift+Less".show-hotkey-overlay = { };

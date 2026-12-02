@@ -30,10 +30,17 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
     noctalia = {
-      # Pinned to the tip of the `legacy-v4` branch (last commit of the old
-      # `programs.noctalia-shell` module). `main` has moved to the v5
-      # `programs.noctalia` module with a different (TOML) settings schema.
-      url = "github:noctalia-dev/noctalia-shell/f816591afc2f2f606d1f0cf70b51e95c04a7a8aa";
+      # v5 mainline. The repo was renamed noctalia-shell -> noctalia, and v5 is
+      # a native rewrite (meson/C++ on wayland+cairo) rather than the old
+      # Quickshell/Qt app -- which is why the legacy-v4 pin had to go: it built
+      # against the noctalia-qs Quickshell fork, and that fork stopped at Qt
+      # 6.10 while nixpkgs moved to 6.12. Upstream marks legacy-v4 unsupported.
+      #
+      # NB: `inputs.nixpkgs.follows` defeats upstream's Cachix cache (it changes
+      # the derivation hash), so noctalia is compiled locally. Dropping the
+      # follows and adding https://noctalia.cachix.org as a substituter trades a
+      # second nixpkgs in the lock for not building a C++ shell on every bump.
+      url = "github:noctalia-dev/noctalia";
       inputs.nixpkgs.follows = "nixpkgs";
     };
     claude-plugins-official = {

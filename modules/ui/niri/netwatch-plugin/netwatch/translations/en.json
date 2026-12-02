@@ -1,0 +1,6 @@
+{
+  "settings.status_path.label": "Status file",
+  "settings.status_path.description": "Path to netwatch's status.json. Empty follows $NETWATCH_STATUS, then $XDG_RUNTIME_DIR/netwatch/status.json.",
+  "settings.poll_seconds.label": "Poll seconds",
+  "settings.poll_seconds.description": "How often the status file is re-read. netwatch only rewrites it on a state change, so this can stay slow."
+}

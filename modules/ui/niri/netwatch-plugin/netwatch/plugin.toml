@@ -1,0 +1,42 @@
+# Netwatch bar indicator.
+#
+# Replaces the v4 CustomButton that rendered netwatch-bar.sh's output: v5's
+# custom_button takes a static label only, so reading the status file moved into
+# a plugin. netwatch itself (dotfiles: modules/gui/netwatch) is unchanged and
+# still owns the probing -- this only displays what it writes.
+#
+# plugin_api = 3 (the oldest supported level): the widget uses only base
+# capabilities -- readFile, json.decode, getenv, setUpdateInterval and the
+# barWidget presentation calls. Nothing here is behind a gated API level, so
+# there is no reason to require a newer one.
+id          = "spreetin/netwatch"
+name        = "Netwatch"
+version     = "1.0.0"
+plugin_api  = 3
+author      = "spreetin"
+license     = "MIT"
+icon        = "wifi-off"
+description = "Shows a bar warning while netwatch reports no TCP/UDP egress."
+tags        = ["network", "bar"]
+
+[[widget]]
+id    = "status"
+entry = "widget.luau"
+
+  [[widget.setting]]
+  key             = "status_path"
+  type            = "string"
+  label_key       = "settings.status_path.label"
+  description_key = "settings.status_path.description"
+  default         = ""
+  advanced        = true
+
+  [[widget.setting]]
+  key             = "poll_seconds"
+  type            = "int"
+  label_key       = "settings.poll_seconds.label"
+  description_key = "settings.poll_seconds.description"
+  default         = 2
+  min             = 1
+  max             = 60
+  advanced        = true
